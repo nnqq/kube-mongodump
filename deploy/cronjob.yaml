@@ -1,4 +1,4 @@
-apiVersion: batch/v1beta1
+apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: mongodump
@@ -30,8 +30,8 @@ spec:
                   port: 80
               resources:
                 requests:
-                  cpu: 900m
-                  memory: 150Mi
+                  cpu: 1m
+                  memory: 1Mi
                 limits:
                   cpu: "1"
                   memory: 1Gi
