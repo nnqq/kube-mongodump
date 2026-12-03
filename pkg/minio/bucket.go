@@ -23,13 +23,18 @@ func NewBucket(
 	*Bucket,
 	error,
 ) {
-	err := client.MakeBucket(ctx, bucketName, minio.MakeBucketOptions{
-		Region: region,
-	})
-	if err != nil &&
-		err.Error() != "Your previous request to create the named bucket succeeded and you already own it." &&
-		err.Error() != "Bucket already exists" {
-		return nil, fmt.Errorf("client.MakeBucket: %w", err)
+	exists, err := client.BucketExists(ctx, bucketName)
+	if err != nil {
+		return nil, fmt.Errorf("client.BucketExists: %w", err)
+	}
+
+	if !exists {
+		err = client.MakeBucket(ctx, bucketName, minio.MakeBucketOptions{
+			Region: region,
+		})
+		if err != nil {
+			return nil, fmt.Errorf("client.MakeBucket: %w", err)
+		}
 	}
 
 	if ttlDays != 0 {
