@@ -9,19 +9,27 @@ jobs:
   deploy:
     name: Deploy
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Check out the repo
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Packages
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push to GitHub Packages
-        uses: docker/build-push-action@v1
+        uses: docker/build-push-action@v6
         with:
-          username: nnqq
-          password: ${{ secrets.GH_CI_TOKEN }}
-          registry: ghcr.io
-          repository: ${{ github.repository }}
-          tag_with_ref: true
+          context: .
+          push: true
+          tags: ghcr.io/${{ github.repository }}:${{ github.event.release.tag_name }}
 
       - name: Install doctl
         uses: digitalocean/action-doctl@v2
